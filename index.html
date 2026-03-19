@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e0d0b">
+<meta name="description" content="Hostel & rental management SaaS for East Africa landlords">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>RentFlow Uganda</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#0e0d0b; --ink2:#3a3830; --ink3:#7a7769;
+  --bg:#faf8f3; --bg2:#f1ede2; --bg3:#e8e2d4;
+  --accent:#c94f1e; --accent2:#e8723f;
+  --green:#1a6b3a; --green-bg:#e8f4ed; --green-lt:#d0ebda;
+  --amber:#a05c0a; --amber-bg:#fef3e2;
+  --blue:#1a4a8a; --blue-bg:#e8eef8;
+  --red:#991b1b; --red-bg:#fee2e2;
+  --border:rgba(14,13,11,0.1);
+  --r:8px; --r-lg:14px; --r-xl:20px;
+  --shadow:0 1px 3px rgba(14,13,11,0.08), 0 1px 2px rgba(14,13,11,0.04);
+  --sidebar:240px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+img{display:block;max-width:100%}
+h1,h2,h3,h4,h5{font-family:'Syne',sans-serif;line-height:1.2}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:4px}
+
+/* LAYOUT */
+#app{min-height:100vh}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--ink);
+  position:fixed;top:0;left:0;height:100vh;
+  display:flex;flex-direction:column;
+  z-index:100;overflow-y:auto;
+  transition:transform 0.25s ease;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.logo-mark{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  color:#faf8f3;letter-spacing:-0.03em;
+}
+.logo-mark span{color:var(--accent2)}
+.logo-sub{font-size:11px;color:rgba(250,248,243,0.35);margin-top:2px;letter-spacing:0.05em}
+.sidebar-nav{flex:1;padding:16px 12px}
+.nav-section-label{
+  font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;
+  color:rgba(250,248,243,0.3);padding:12px 8px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:var(--r);
+  font-size:13px;font-weight:500;
+  color:rgba(250,248,243,0.55);
+  cursor:pointer;transition:all 0.15s;margin-bottom:2px;
+}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(250,248,243,0.9)}
+.nav-item.active{background:var(--accent);color:#fff}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.8}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{padding:16px 12px;border-top:1px solid rgba(255,255,255,0.07)}
+.user-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:var(--r);
+  cursor:pointer;
+}
+.user-chip:hover{background:rgba(255,255,255,0.07)}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;
+  flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:500;color:rgba(250,248,243,0.8)}
+.user-plan{font-size:11px;color:rgba(250,248,243,0.35)}
+
+.main-content{
+  margin-left:var(--sidebar);
+  flex:1;min-width:0;
+  display:flex;flex-direction:column;
+}
+.topbar{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{
+  font-family:'Syne',sans-serif;font-size:18px;font-weight:700;
+  color:var(--ink);
+}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.page-body{padding:24px;flex:1}
+
+/* MOBILE */
+.mobile-nav{display:none}
+.hamburger{display:none;background:none;padding:4px;border-radius:var(--r)}
+.hamburger svg{width:20px;height:20px;color:var(--ink)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .hamburger{display:flex}
+  .sidebar-overlay{display:block;opacity:0;pointer-events:none;transition:opacity 0.25s}
+  .sidebar-overlay.open{opacity:1;pointer-events:all}
+  .page-body{padding:16px}
+  .topbar{padding:12px 16px}
+}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 16px;border-radius:var(--r);
+  font-size:13px;font-weight:500;
+  transition:all 0.15s;cursor:pointer;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff;border:none}
+.btn-primary:hover{background:#b04418}
+.btn-secondary{background:transparent;color:var(--ink);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg2)}
+.btn-ghost{background:transparent;color:var(--ink3);border:none;padding:6px 10px}
+.btn-ghost:hover{background:var(--bg2);color:var(--ink)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid rgba(153,27,27,0.2)}
+.btn-danger:hover{background:#fca5a5}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-lg{padding:12px 24px;font-size:15px}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center}
+.btn svg{width:14px;height:14px}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.card-sm{padding:14px 16px}
+.card-flush{padding:0;overflow:hidden}
+
+/* STATS CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:16px 18px;
+}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink3);margin-bottom:8px}
+.stat-value{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--ink);line-height:1}
+.stat-sub{font-size:12px;color:var(--ink3);margin-top:4px}
+.stat-trend{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px}
+.trend-up{background:var(--green-bg);color:var(--green)}
+.trend-dn{background:var(--red-bg);color:var(--red)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.02em}
+.badge-paid{background:var(--green-bg);color:var(--green)}
+.badge-unpaid{background:var(--red-bg);color:var(--red)}
+.badge-partial{background:var(--amber-bg);color:var(--amber)}
+.badge-vacant{background:var(--bg2);color:var(--ink3)}
+.badge-occupied{background:var(--blue-bg);color:var(--blue)}
+.badge-overdue{background:var(--red-bg);color:var(--red)}
+.badge-info{background:var(--blue-bg);color:var(--blue)}
+
+/* FORMS */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px;letter-spacing:0.01em}
+.form-input{
+  width:100%;padding:10px 13px;
+  border:1px solid var(--border);border-radius:var(--r);
+  background:#fff;color:var(--ink);font-size:14px;
+  transition:border-color 0.15s;
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,79,30,0.1)}
+.form-input::placeholder{color:var(--ink3)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7769' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:500px){.form-row{grid-template-columns:1fr}}
+.form-error{font-size:12px;color:var(--red);margin-top:4px}
+.form-hint{font-size:12px;color:var(--ink3);margin-top:4px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{
+  text-align:left;padding:10px 14px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--ink3);background:var(--bg2);
+  border-bottom:1px solid var(--border);
+}
+td{
+  padding:12px 14px;
+  border-bottom:1px solid var(--border);
+  font-size:13px;vertical-align:middle;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.td-actions{display:flex;align-items:center;gap:6px}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(14,13,11,0.6);
+  z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity 0.2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+@media(min-width:600px){.modal-overlay{align-items:center}}
+.modal{
+  background:#fff;border-radius:var(--r-xl) var(--r-xl) 0 0;
+  padding:24px;width:100%;max-width:520px;
+  transform:translateY(40px);transition:transform 0.25s;
+  max-height:90vh;overflow-y:auto;
+}
+@media(min-width:600px){.modal{border-radius:var(--r-xl);transform:scale(0.95)}}
+.modal-overlay.open .modal{transform:translateY(0);@media(min-width:600px){transform:scale(1)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 24px}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:0.3}
+.empty-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px}
+.empty-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
+
+/* LANDING PAGE */
+.landing{background:var(--bg);min-height:100vh}
+.land-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 40px;
+  background:#fff;border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;
+}
+@media(max-width:600px){.land-nav{padding:16px 20px}}
+.land-hero{
+  background:var(--ink);
+  padding:80px 40px;color:#faf8f3;text-align:center;
+  position:relative;overflow:hidden;
+}
+@media(max-width:600px){.land-hero{padding:60px 20px}}
+.land-hero::before{
+  content:'';position:absolute;top:-100px;right:-100px;
+  width:500px;height:500px;border-radius:50%;
+  background:var(--accent);opacity:0.08;
+}
+.land-hero::after{
+  content:'';position:absolute;bottom:-80px;left:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:var(--accent2);opacity:0.06;
+}
+.land-hero-content{position:relative;z-index:1;max-width:700px;margin:0 auto}
+.land-pill{
+  display:inline-block;background:rgba(232,114,63,0.15);
+  color:var(--accent2);font-size:12px;font-weight:600;letter-spacing:0.08em;
+  text-transform:uppercase;padding:6px 14px;border-radius:20px;margin-bottom:24px;
+  border:1px solid rgba(232,114,63,0.25);
+}
+.land-h1{
+  font-family:'Syne',sans-serif;font-size:clamp(36px,6vw,68px);font-weight:800;
+  line-height:1;letter-spacing:-0.03em;color:#faf8f3;margin-bottom:20px;
+}
+.land-h1 span{color:var(--accent2)}
+.land-sub{font-size:17px;color:rgba(250,248,243,0.6);font-weight:300;margin-bottom:36px;max-width:500px;margin-left:auto;margin-right:auto}
+.land-cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.land-features{padding:60px 40px;max-width:960px;margin:0 auto}
+@media(max-width:600px){.land-features{padding:40px 20px}}
+.land-feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:32px}
+.land-feat{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;
+}
+.land-feat-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:14px;
+}
+.land-feat h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px}
+.land-feat p{font-size:13px;color:var(--ink3);line-height:1.6}
+.land-pricing{background:var(--bg2);padding:60px 40px}
+@media(max-width:600px){.land-pricing{padding:40px 20px}}
+.land-pricing-inner{max-width:960px;margin:0 auto}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:32px}
+.price-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-xl);padding:28px;
+  display:flex;flex-direction:column;position:relative;
+}
+.price-card.feat{border:2px solid var(--accent)}
+.feat-badge{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:#fff;font-size:10px;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;padding:4px 14px;border-radius:20px;white-space:nowrap;
+}
+.price-tier{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:8px}
+.price-amt{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--ink);line-height:1}
+.price-amt em{font-style:normal;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--ink3)}
+.price-desc{font-size:13px;color:var(--ink3);margin:10px 0 18px}
+.price-feats{list-style:none;display:flex;flex-direction:column;gap:8px;flex:1}
+.price-feats li{font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.price-feats li::before{content:'→';color:var(--accent);font-weight:600;flex-shrink:0}
+.price-cta{margin-top:20px;width:100%}
+.land-section-label{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;
+  color:var(--accent);margin-bottom:10px;
+}
+.land-section-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-0.02em}
+.land-footer{background:var(--ink);color:rgba(250,248,243,0.4);text-align:center;padding:28px;font-size:12px}
+.land-footer strong{color:rgba(250,248,243,0.7)}
+
+/* AUTH */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);padding:20px;
+}
+.auth-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:36px;width:100%;max-width:420px;
+}
+.auth-logo{margin-bottom:28px}
+.auth-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px}
+.auth-sub{font-size:13px;color:var(--ink3);margin-bottom:24px}
+.auth-switch{font-size:13px;color:var(--ink3);margin-top:16px;text-align:center}
+.auth-switch a{color:var(--accent);font-weight:500;cursor:pointer}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:12px;color:var(--ink3)}
+
+/* RECEIPT */
+.receipt-modal{max-width:420px}
+.receipt{background:#fff;padding:28px;font-size:13px}
+.receipt-header{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:2px dashed var(--border)}
+.receipt-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--ink)}
+.receipt-logo span{color:var(--accent2)}
+.receipt-sub{font-size:11px;color:var(--ink3);margin-top:2px}
+.receipt-row{display:flex;justify-content:space-between;margin-bottom:8px}
+.receipt-row.total{font-weight:700;font-size:15px;padding-top:12px;border-top:1px solid var(--border);margin-top:8px}
+.receipt-footer{text-align:center;margin-top:20px;font-size:11px;color:var(--ink3)}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:var(--ink);color:#faf8f3;padding:12px 16px;border-radius:var(--r);
+  font-size:13px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  animation:slideIn 0.2s ease;min-width:200px;max-width:320px;
+}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;padding-bottom:4px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar{background:var(--accent);border-radius:4px 4px 0 0;width:100%;min-height:4px;transition:height 0.3s}
+.bar-label{font-size:10px;color:var(--ink3)}
+
+/* GUIDE */
+.guide-tabs{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.guide-tab{
+  padding:7px 16px;border-radius:20px;border:1px solid var(--border);
+  font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;
+  background:transparent;color:var(--ink3);cursor:pointer;transition:all 0.15s;
+}
+.guide-tab.active{background:var(--ink);border-color:var(--ink);color:#faf8f3}
+.guide-content{display:none}
+.guide-content.active{display:block}
+.guide-step{
+  display:flex;gap:16px;margin-bottom:24px;
+  padding-bottom:24px;border-bottom:1px solid var(--border);
+}
+.guide-step:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.guide-step-num{
+  width:32px;height:32px;border-radius:50%;background:var(--accent);
+  color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.guide-step-body h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px}
+.guide-step-body p{font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:8px}
+.code-block{
+  background:var(--ink);color:#a8f0c6;font-family:monospace;font-size:12px;
+  padding:12px 16px;border-radius:var(--r);margin:8px 0;
+  overflow-x:auto;white-space:pre;
+}
+.tip-box{
+  background:var(--amber-bg);border:1px solid rgba(160,92,10,0.2);
+  border-radius:var(--r);padding:12px 14px;font-size:13px;margin:10px 0;
+}
+.tip-box strong{color:var(--amber)}
+.success-box{
+  background:var(--green-bg);border:1px solid rgba(26,107,58,0.2);
+  border-radius:var(--r);padding:12px 14px;font-size:13px;margin:10px 0;
+}
+.success-box strong{color:var(--green)}
+
+/* ROOMS GRID */
+.rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.room-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:16px;cursor:pointer;transition:all 0.15s;
+}
+.room-card:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:var(--shadow)}
+.room-card.occupied{border-left:3px solid var(--blue)}
+.room-card.vacant{border-left:3px solid var(--green)}
+.room-card.overdue{border-left:3px solid var(--red)}
+.room-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--ink)}
+.room-type{font-size:11px;color:var(--ink3);margin-top:2px}
+.room-tenant{font-size:12px;font-weight:500;margin-top:8px;color:var(--ink2)}
+.room-rent{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--accent);margin-top:4px}
+
+/* PAYMENT MONTHS */
+.month-grid{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
+.month-btn{
+  padding:7px 14px;border-radius:20px;border:1px solid var(--border);
+  font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;
+  background:#fff;color:var(--ink2);transition:all 0.15s;
+}
+.month-btn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.payment-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.payment-row:last-child{border-bottom:none}
+
+/* REMINDER */
+.reminder-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;
+}
+.reminder-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+
+/* QUICK ACTIONS */
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.quick-action{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:16px;cursor:pointer;transition:all 0.15s;text-align:center;
+}
+.quick-action:hover{border-color:var(--accent);transform:translateY(-1px)}
+.quick-action-icon{font-size:24px;margin-bottom:8px}
+.quick-action-label{font-size:12px;font-weight:600;color:var(--ink2)}
+
+/* PROGRESS BAR */
+.progress-bar{background:var(--bg3);border-radius:4px;height:6px;margin-top:8px}
+.progress-fill{background:var(--accent);border-radius:4px;height:100%;transition:width 0.4s}
+
+/* PRINT */
+@media print{
+  .sidebar,.topbar,.no-print{display:none!important}
+  .main-content{margin:0}
+  .receipt{box-shadow:none;border:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-container" id="toastContainer"></div>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ============================================================
+// STATE & STORAGE
+// ============================================================
+const S = {
+  get(k){try{return JSON.parse(localStorage.getItem('rf_'+k))}catch{return null}},
+  set(k,v){localStorage.setItem('rf_'+k,JSON.stringify(v))},
+  del(k){localStorage.removeItem('rf_'+k)}
+};
+
+const state = {
+  page: 'landing',
+  params: {},
+  user: S.get('user'),
+  guideTab: 'deploy',
+  payMonth: new Date().toISOString().slice(0,7),
+};
+
+// Default seed data for demo
+function seedData(userId){
+  const pid = 'p'+Date.now();
+  S.set('props_'+userId, [{id:pid,name:'Makerere Heights Hostel',address:'Kikoni, Kampala',type:'hostel',rooms:8}]);
+  const rooms = [
+    {id:'r1',propId:pid,number:'101',type:'Single',rent:150000,status:'occupied'},
+    {id:'r2',propId:pid,number:'102',type:'Double',rent:220000,status:'occupied'},
+    {id:'r3',propId:pid,number:'103',type:'Single',rent:150000,status:'vacant'},
+    {id:'r4',propId:pid,number:'104',type:'Double',rent:220000,status:'occupied'},
+    {id:'r5',propId:pid,number:'201',type:'Single',rent:150000,status:'occupied'},
+    {id:'r6',propId:pid,number:'202',type:'Single',rent:150000,status:'vacant'},
+  ];
+  S.set('rooms_'+userId, rooms);
+  const month = new Date().toISOString().slice(0,7);
+  const tenants = [
+    {id:'t1',roomId:'r1',propId:pid,name:'Amara Nakato',phone:'0772123456',email:'amara@email.com',idNo:'CM123456',moveIn:'2024-01-15'},
+    {id:'t2',roomId:'r2',propId:pid,name:'Brian Ssebugwawo',phone:'0704567890',email:'brian@email.com',idNo:'CM234567',moveIn:'2024-03-01'},
+    {id:'t3',roomId:'r4',propId:pid,name:'Christine Auma',phone:'0756789012',email:'christine@email.com',idNo:'CM345678',moveIn:'2024-02-10'},
+    {id:'t4',roomId:'r5',propId:pid,name:'David Ochieng',phone:'0789012345',email:'david@email.com',idNo:'CM456789',moveIn:'2023-11-20'},
+  ];
+  S.set('tenants_'+userId, tenants);
+  const payments = [
+    {id:'pay1',tenantId:'t1',roomId:'r1',amount:150000,month:month,paid:true,paidOn:new Date().toISOString().slice(0,10),method:'Mobile Money'},
+    {id:'pay2',tenantId:'t2',roomId:'r2',amount:220000,month:month,paid:false,paidOn:null,method:null},
+    {id:'pay3',tenantId:'t3',roomId:'r4',amount:220000,month:month,paid:true,paidOn:new Date().toISOString().slice(0,10),method:'Cash'},
+    {id:'pay4',tenantId:'t4',roomId:'r5',amount:150000,month:month,paid:false,paidOn:null,method:null},
+  ];
+  S.set('payments_'+userId, payments);
+}
+
+// Data helpers
+const DB = {
+  props(){ return S.get('props_'+state.user?.id)||[] },
+  rooms(){ return S.get('rooms_'+state.user?.id)||[] },
+  tenants(){ return S.get('tenants_'+state.user?.id)||[] },
+  payments(){ return S.get('payments_'+state.user?.id)||[] },
+  saveProps(d){ S.set('props_'+state.user.id, d) },
+  saveRooms(d){ S.set('rooms_'+state.user.id, d) },
+  saveTenants(d){ S.set('tenants_'+state.user.id, d) },
+  savePayments(d){ S.set('payments_'+state.user.id, d) },
+  getRoom(id){ return DB.rooms().find(r=>r.id===id) },
+  getTenant(id){ return DB.tenants().find(t=>t.id===id) },
+  getRoomTenant(roomId){ return DB.tenants().find(t=>t.roomId===roomId) },
+  getPayment(tenantId, month){ return DB.payments().find(p=>p.tenantId===tenantId && p.month===month) },
+  ensurePayments(month){
+    let pays = DB.payments();
+    const tenants = DB.tenants();
+    tenants.forEach(t => {
+      if(!pays.find(p=>p.tenantId===t.id && p.month===month)){
+        const room = DB.getRoom(t.roomId);
+        pays.push({id:'pay'+Date.now()+Math.random(),tenantId:t.id,roomId:t.roomId,amount:room?.rent||0,month,paid:false,paidOn:null,method:null});
+      }
+    });
+    DB.savePayments(pays);
+    return DB.payments();
+  }
+};
+
+// ============================================================
+// ROUTER
+// ============================================================
+function nav(page, params={}){
+  state.page = page;
+  state.params = params;
+  window.scrollTo(0,0);
+  render();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg, type=''){
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast'+(type?' '+type:'');
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(html){
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ============================================================
+// ICONS (inline SVG strings)
+// ============================================================
+const IC = {
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>`,
+  building:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+  users:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>`,
+  credit:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+  bell:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>`,
+  chart:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  book:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  edit:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+  eye:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  logout:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 12 4 10"/></svg>`,
+  print:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+  door:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M9 21V3l12 2v16"/><path d="M14 12v.01"/></svg>`,
+  phone:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.15 10.77a19.79 19.79 0 01-3.07-8.67A2 2 0 012.06 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>`,
+  menu:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+};
+
+// ============================================================
+// COMPONENTS
+// ============================================================
+function fmtUGX(n){ 
+  if(!n) return 'UGX 0';
+  return 'UGX '+Number(n).toLocaleString(); 
+}
+function fmtDate(d){ 
+  if(!d) return '—';
+  return new Date(d).toLocaleDateString('en-UG',{day:'numeric',month:'short',year:'numeric'}); 
+}
+function initials(name){
+  return (name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+}
+function monthLabel(m){
+  const [y,mo] = m.split('-');
+  return new Date(+y,+mo-1,1).toLocaleDateString('en-UG',{month:'long',year:'numeric'});
+}
+function getMonths(n=6){
+  const months=[];
+  for(let i=n-1;i>=0;i--){
+    const d=new Date();d.setMonth(d.getMonth()-i);
+    months.push(d.toISOString().slice(0,7));
+  }
+  return months;
+}
+
+function appShell(page, titleHtml, actions, bodyHtml){
+  const navItems = [
+    {id:'dashboard',label:'Dashboard',icon:'home'},
+    {id:'properties',label:'Properties',icon:'building'},
+    {id:'rooms',label:'Rooms',icon:'door'},
+    {id:'tenants',label:'Tenants',icon:'users'},
+    {id:'payments',label:'Payments',icon:'credit'},
+    {id:'reminders',label:'Reminders',icon:'bell'},
+    {id:'reports',label:'Reports',icon:'chart'},
+    {id:'guide',label:'Guide & Tutorials',icon:'book'},
+  ];
+  const u = state.user;
+  return `
+<div class="app-shell">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">Rent<span>Flow</span></div>
+      <div class="logo-sub">Uganda · Rental SaaS</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu</div>
+      ${navItems.map(item=>`
+        <div class="nav-item ${state.page===item.id?'active':''}" onclick="nav('${item.id}');closeSidebar()">
+          ${IC[item.icon]}${item.label}
+        </div>
+      `).join('')}
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip" onclick="doLogout()">
+        <div class="user-avatar">${initials(u?.name||'U')}</div>
+        <div>
+          <div class="user-name">${u?.name||'User'}</div>
+          <div class="user-plan">${u?.plan||'Pro Plan'} · Sign out</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger btn" onclick="toggleSidebar()">${IC.menu}</button>
+        <div class="topbar-title">${titleHtml}</div>
+      </div>
+      <div class="topbar-right">${actions||''}</div>
+    </div>
+    <div class="page-body">${bodyHtml}</div>
+  </div>
+</div>`;
+}
+
+// ============================================================
+// PAGES
+// ============================================================
+
+// LANDING
+function pageLanding(){
+  return `
+<div class="landing">
+  <nav class="land-nav">
+    <div class="logo-mark" style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;">Rent<span style="color:var(--accent2)">Flow</span></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn btn-secondary btn-sm" onclick="nav('login')">Sign In</button>
+      <button class="btn btn-primary btn-sm" onclick="nav('register')">Get Started Free</button>
+    </div>
+  </nav>
+  <div class="land-hero">
+    <div class="land-hero-content">
+      <div class="land-pill">Built for Kampala Landlords</div>
+      <h1 class="land-h1">Manage your rentals.<br><span>Get paid on time.</span></h1>
+      <p class="land-sub">The only hostel & rental management system built for Uganda — with MTN/Airtel Mobile Money, WhatsApp reminders, and rent tracking that works on any phone.</p>
+      <div class="land-cta-row">
+        <button class="btn btn-primary btn-lg" onclick="nav('register')">Start Free — No Card Needed</button>
+        <button class="btn btn-secondary btn-lg" style="color:#faf8f3;border-color:rgba(250,248,243,0.2)" onclick="nav('login')">Sign In</button>
+      </div>
+      <p style="font-size:12px;color:rgba(250,248,243,0.35);margin-top:16px">30-day free trial · Cancel anytime · Works offline</p>
+    </div>
+  </div>
+  <div class="land-features">
+    <div class="land-section-label">Features</div>
+    <div class="land-section-title">Everything you need to run<br>your rental business</div>
+    <div class="land-feat-grid">
+      <div class="land-feat">
+        <div class="land-feat-icon" style="background:#fef0ea">🏠</div>
+        <h4>Property & Room Manager</h4>
+        <p>Add all your properties and rooms. See occupancy at a glance. Manage multiple buildings from one dashboard.</p>
+      </div>
+      <div class="land-feat">
+        <div class="land-feat-icon" style="background:#edf7f2">👤</div>
+        <h4>Tenant Profiles</h4>
+        <p>Store tenant names, phone numbers, ID info, and move-in dates. Never lose track of who is in which room.</p>
+      </div>
+      <div class="land-feat">
+        <div class="land-feat-icon" style="background:#fef3e2">📱</div>
+        <h4>Mobile Money Ready</h4>
+        <p>MTN MoMo & Airtel Money integration. Tenants pay from their phone. Payments confirmed automatically.</p>
+      </div>
+      <div class="land-feat">
+        <div class="land-feat-icon" style="background:#fef0ea">🔔</div>
+        <h4>Auto Reminders</h4>
+        <p>SMS & WhatsApp reminders sent automatically before rent is due. No more chasing tenants yourself.</p>
+      </div>
+      <div class="land-feat">
+        <div class="land-feat-icon" style="background:#e8eef8">🧾</div>
+        <h4>Instant Receipts</h4>
+        <p>Generate and share professional PDF receipts via WhatsApp in one click. Eliminate payment disputes.</p>
+      </div>
+      <div class="land-feat">
+        <div class="land-feat-icon" style="background:#e8f4ed">📊</div>
+        <h4>Revenue Reports</h4>
+        <p>Monthly income summaries, collection rates, and occupancy trends so you always know your numbers.</p>
+      </div>
+    </div>
+  </div>
+  <div class="land-pricing">
+    <div class="land-pricing-inner">
+      <div class="land-section-label">Pricing</div>
+      <div class="land-section-title">Simple, honest pricing in UGX</div>
+      <div class="pricing-grid" style="margin-top:32px">
+        <div class="price-card">
+          <div class="price-tier">Starter</div>
+          <div class="price-amt">UGX 20,000 <em>/ month</em></div>
+          <p class="price-desc">For landlords with up to 10 rooms</p>
+          <ul class="price-feats">
+            <li>Up to 10 rooms</li>
+            <li>Tenant & rent tracking</li>
+            <li>20 SMS/month</li>
+            <li>Receipt generation</li>
+            <li>1 property</li>
+          </ul>
+          <button class="btn btn-secondary price-cta" onclick="nav('register')">Get Started</button>
+        </div>
+        <div class="price-card feat">
+          <div class="feat-badge">Most Popular</div>
+          <div class="price-tier">Pro</div>
+          <div class="price-amt">UGX 50,000 <em>/ month</em></div>
+          <p class="price-desc">For landlords with 11–50 rooms</p>
+          <ul class="price-feats">
+            <li>Up to 50 rooms</li>
+            <li>Unlimited SMS</li>
+            <li>Mobile Money integration</li>
+            <li>Up to 3 properties</li>
+            <li>Advanced reports</li>
+            <li>WhatsApp bot</li>
+          </ul>
+          <button class="btn btn-primary price-cta" onclick="nav('register')">Start Free Trial</button>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">Agency</div>
+          <div class="price-amt">UGX 120,000 <em>/ month</em></div>
+          <p class="price-desc">For agents managing multiple landlords</p>
+          <ul class="price-feats">
+            <li>Unlimited rooms</li>
+            <li>Multi-landlord dashboard</li>
+            <li>White-label receipts</li>
+            <li>Unlimited properties</li>
+            <li>Priority support</li>
+          </ul>
+          <button class="btn btn-secondary price-cta" onclick="nav('register')">Contact Sales</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="land-footer">
+    <strong>RentFlow Uganda</strong> &nbsp;·&nbsp; Built in Kampala, for Kampala &nbsp;·&nbsp; Works on any Android phone
+  </div>
+</div>`;
+}
+
+// AUTH
+function pageLogin(){
+  return `
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;">Rent<span style="color:var(--accent2)">Flow</span></div>
+    </div>
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Sign in to your RentFlow account</p>
+    <div id="authError" style="display:none" class="tip-box"><strong>Error:</strong> <span id="authErrorMsg"></span></div>
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input class="form-input" id="loginEmail" type="email" placeholder="you@email.com" value="demo@rentflow.ug">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="loginPass" type="password" placeholder="Your password" value="demo1234">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Sign In →</button>
+    <div class="auth-switch">Don't have an account? <a onclick="nav('register')">Create one free</a></div>
+    <div class="divider"><span>or try the demo</span></div>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="demoLogin()">Sign in as Demo Landlord</button>
+  </div>
+</div>`;
+}
+
+function pageRegister(){
+  return `
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;">Rent<span style="color:var(--accent2)">Flow</span></div>
+    </div>
+    <h2 class="auth-title">Create your account</h2>
+    <p class="auth-sub">Start your 30-day free trial — no card required</p>
+    <div id="regError" style="display:none" class="tip-box"><strong>Error:</strong> <span id="regErrorMsg"></span></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="regName" type="text" placeholder="John Ssali"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="regPhone" type="tel" placeholder="0772000000"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email address</label><input class="form-input" id="regEmail" type="email" placeholder="john@email.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input class="form-input" id="regPass" type="password" placeholder="At least 6 characters"></div>
+    <div class="form-group">
+      <label class="form-label">Plan</label>
+      <select class="form-input form-select" id="regPlan">
+        <option value="Starter">Starter — UGX 20,000/month (1–10 rooms)</option>
+        <option value="Pro" selected>Pro — UGX 50,000/month (11–50 rooms)</option>
+        <option value="Agency">Agency — UGX 120,000/month (unlimited)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doRegister()">Create Account Free →</button>
+    <div class="auth-switch">Already have an account? <a onclick="nav('login')">Sign in</a></div>
+  </div>
+</div>`;
+}
+
+// DASHBOARD
+function pageDashboard(){
+  const rooms = DB.rooms();
+  const tenants = DB.tenants();
+  const month = state.payMonth;
+  const payments = DB.ensurePayments(month);
+  const paid = payments.filter(p=>p.paid && p.month===month);
+  const unpaid = payments.filter(p=>!p.paid && p.month===month);
+  const totalRent = payments.filter(p=>p.month===month).reduce((a,p)=>a+p.amount,0);
+  const collectedRent = paid.reduce((a,p)=>a+p.amount,0);
+  const collectionRate = totalRent>0 ? Math.round((collectedRent/totalRent)*100) : 0;
+  const occupied = rooms.filter(r=>r.status==='occupied').length;
+  const recent = payments.filter(p=>p.paid && p.month===month).slice(-4).reverse();
+
+  // Bar chart data: last 6 months collected
+  const months = getMonths(6);
+  const allPays = DB.payments();
+  const barData = months.map(m=>{
+    const mp = allPays.filter(p=>p.month===m && p.paid);
+    return {month:m, total:mp.reduce((a,p)=>a+p.amount,0)};
+  });
+  const maxBar = Math.max(...barData.map(b=>b.total),1);
+
+  return appShell('dashboard','Dashboard',
+    `<button class="btn btn-primary btn-sm" onclick="openAddTenant()">${IC.plus}Add Tenant</button>`,
+    `
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Collected this month</div>
+    <div class="stat-value">${fmtUGX(collectedRent)}</div>
+    <div class="stat-sub"><span class="stat-trend trend-up">${collectionRate}% rate</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Outstanding</div>
+    <div class="stat-value">${fmtUGX(totalRent-collectedRent)}</div>
+    <div class="stat-sub">${unpaid.length} tenant${unpaid.length!==1?'s':''} unpaid</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Occupancy</div>
+    <div class="stat-value">${rooms.length>0?Math.round((occupied/rooms.length)*100):0}%</div>
+    <div class="stat-sub">${occupied} of ${rooms.length} rooms occupied</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Tenants</div>
+    <div class="stat-value">${tenants.length}</div>
+    <div class="stat-sub">${DB.props().length} propert${DB.props().length!==1?'ies':'y'}</div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <div class="quick-action" onclick="nav('tenants')"><div class="quick-action-icon">👤</div><div class="quick-action-label">View Tenants</div></div>
+  <div class="quick-action" onclick="nav('payments')"><div class="quick-action-icon">💰</div><div class="quick-action-label">Track Payments</div></div>
+  <div class="quick-action" onclick="nav('reminders')"><div class="quick-action-icon">🔔</div><div class="quick-action-label">Send Reminders</div></div>
+  <div class="quick-action" onclick="nav('reports')"><div class="quick-action-icon">📊</div><div class="quick-action-label">View Reports</div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="card">
+    <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px">6-Month Collection</h3>
+    <div class="bar-chart">
+      ${barData.map(b=>`
+        <div class="bar-col">
+          <div class="bar" style="height:${b.total>0?Math.round((b.total/maxBar)*100):4}px" title="${fmtUGX(b.total)}"></div>
+          <div class="bar-label">${b.month.slice(5)}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700">Unpaid This Month</h3>
+      <span class="badge badge-unpaid">${unpaid.length} pending</span>
+    </div>
+    ${unpaid.length===0 ? `<div style="text-align:center;padding:20px 0;color:var(--ink3);font-size:13px">🎉 Everyone has paid!</div>` :
+      unpaid.slice(0,5).map(p=>{
+        const t = DB.getTenant(p.tenantId);
+        const r = DB.getRoom(p.roomId);
+        return `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:13px;font-weight:500">${t?.name||'Unknown'}</div>
+            <div style="font-size:11px;color:var(--ink3)">Room ${r?.number||'?'}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;font-weight:600;color:var(--accent)">${fmtUGX(p.amount)}</div>
+            <button class="btn btn-sm btn-primary" style="margin-top:4px;font-size:10px;padding:3px 8px" onclick="markPaid('${p.id}')">Mark Paid</button>
+          </div>
+        </div>`
+      }).join('')}
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px">Recent Payments</h3>
+  ${recent.length===0 ? `<div style="color:var(--ink3);font-size:13px">No payments recorded yet for ${monthLabel(month)}.</div>` :
+    `<div class="table-wrap"><table>
+      <thead><tr><th>Tenant</th><th>Room</th><th>Amount</th><th>Date</th><th>Method</th><th></th></tr></thead>
+      <tbody>
+      ${recent.map(p=>{
+        const t = DB.getTenant(p.tenantId);
+        const r = DB.getRoom(p.roomId);
+        return `<tr>
+          <td><strong>${t?.name||'—'}</strong></td>
+          <td>Room ${r?.number||'—'}</td>
+          <td>${fmtUGX(p.amount)}</td>
+          <td>${fmtDate(p.paidOn)}</td>
+          <td><span class="badge badge-info">${p.method||'Cash'}</span></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="showReceipt('${p.id}')">${IC.print}</button></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>`}
+</div>`
+  );
+}
+
+// PROPERTIES
+function pageProperties(){
+  const props = DB.props();
+  return appShell('properties','Properties',
+    `<button class="btn btn-primary btn-sm" onclick="openAddProperty()">${IC.plus}Add Property</button>`,
+    props.length===0 ? `
+<div class="empty">
+  <div class="empty-icon">🏘️</div>
+  <div class="empty-title">No properties yet</div>
+  <div class="empty-sub">Add your first property to start tracking rooms and tenants</div>
+  <button class="btn btn-primary" onclick="openAddProperty()">${IC.plus} Add Property</button>
+</div>` :
+    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+    ${props.map(p=>{
+      const propRooms = DB.rooms().filter(r=>r.propId===p.id);
+      const occupied = propRooms.filter(r=>r.status==='occupied').length;
+      const occupancy = propRooms.length>0 ? Math.round((occupied/propRooms.length)*100) : 0;
+      return `
+      <div class="card" style="cursor:pointer" onclick="nav('rooms',{propId:'${p.id}'})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">${p.name}</h3>
+            <p style="font-size:12px;color:var(--ink3);margin-top:2px">${p.address}</p>
+          </div>
+          <span class="badge badge-info">${p.type}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+          <div><div style="font-size:11px;color:var(--ink3)">Rooms</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">${propRooms.length}</div></div>
+          <div><div style="font-size:11px;color:var(--ink3)">Occupied</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">${occupied}</div></div>
+          <div><div style="font-size:11px;color:var(--ink3)">Rate</div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">${occupancy}%</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${occupancy}%"></div></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="event.stopPropagation();nav('rooms',{propId:'${p.id}'})">View Rooms</button>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();openEditProperty('${p.id}')">${IC.edit}</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteProperty('${p.id}')">${IC.trash}</button>
+        </div>
+      </div>`;
+    }).join('')}
+    </div>`
+  );
+}
+
+// ROOMS
+function pageRooms(){
+  const {propId} = state.params;
+  const props = DB.props();
+  const prop = props.find(p=>p.id===propId) || props[0];
+  if(!prop) return appShell('rooms','Rooms',
+    `<button class="btn btn-secondary btn-sm" onclick="nav('properties')">← Properties</button>`,
+    `<div class="empty"><div class="empty-icon">🏗️</div><div class="empty-title">No property selected</div><div class="empty-sub">Go to Properties first</div><button class="btn btn-primary" onclick="nav('properties')">View Properties</button></div>`
+  );
+  const rooms = DB.rooms().filter(r=>r.propId===prop.id);
+  const month = state.payMonth;
+  DB.ensurePayments(month);
+  const pays = DB.payments().filter(p=>p.month===month);
+
+  return appShell('rooms',prop.name,
+    `<div style="display:flex;gap:8px">
+      <button class="btn btn-secondary btn-sm" onclick="nav('properties')">← Back</button>
+      <button class="btn btn-primary btn-sm" onclick="openAddRoom('${prop.id}')">${IC.plus}Add Room</button>
+    </div>`,
+    `<div style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${props.map(p=>`<button class="btn btn-sm ${p.id===prop.id?'btn-primary':'btn-secondary'}" onclick="nav('rooms',{propId:'${p.id}'})">${p.name}</button>`).join('')}
+      </div>
+    </div>
+    ${rooms.length===0 ? `<div class="empty"><div class="empty-icon">🚪</div><div class="empty-title">No rooms yet</div><div class="empty-sub">Add rooms to this property</div><button class="btn btn-primary" onclick="openAddRoom('${prop.id}')">${IC.plus}Add Room</button></div>` :
+    `<div class="rooms-grid">
+      ${rooms.map(room=>{
+        const tenant = DB.getRoomTenant(room.id);
+        const pay = tenant ? pays.find(p=>p.tenantId===tenant.id) : null;
+        let status = room.status==='vacant'?'vacant':'occupied';
+        if(pay && !pay.paid && room.status==='occupied') status='overdue';
+        return `
+        <div class="room-card ${status}" onclick="status!=='vacant'?openRoomDetail('${room.id}'):openAddTenantToRoom('${room.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div class="room-num">Room ${room.number}</div>
+              <div class="room-type">${room.type}</div>
+            </div>
+            <span class="badge badge-${status}">${status}</span>
+          </div>
+          <div class="room-rent">${fmtUGX(room.rent)}/mo</div>
+          ${tenant?`<div class="room-tenant">${tenant.name}</div>`:
+            `<div class="room-tenant" style="color:var(--ink3)">Vacant — tap to add tenant</div>`}
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="event.stopPropagation();openEditRoom('${room.id}')">${IC.edit}</button>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();deleteRoom('${room.id}')">${IC.trash}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`}
+    `
+  );
+}
+
+// TENANTS
+function pageTenants(){
+  const tenants = DB.tenants();
+  const month = state.payMonth;
+  DB.ensurePayments(month);
+  const pays = DB.payments().filter(p=>p.month===month);
+  return appShell('tenants','Tenants',
+    `<button class="btn btn-primary btn-sm" onclick="openAddTenant()">${IC.plus}Add Tenant</button>`,
+    tenants.length===0 ? `<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No tenants yet</div><div class="empty-sub">Add your first tenant to start tracking rent</div><button class="btn btn-primary" onclick="openAddTenant()">${IC.plus} Add Tenant</button></div>` :
+    `<div class="card card-flush">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Room</th><th>Rent</th><th>Status</th><th>Phone</th><th>Move-In</th><th>Actions</th></tr></thead>
+          <tbody>
+          ${tenants.map(t=>{
+            const room = DB.getRoom(t.roomId);
+            const pay = pays.find(p=>p.tenantId===t.id);
+            const prop = DB.props().find(p=>p.id===t.propId);
+            return `<tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:32px;height:32px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue);flex-shrink:0">${initials(t.name)}</div>
+                  <div>
+                    <div style="font-weight:500">${t.name}</div>
+                    <div style="font-size:11px;color:var(--ink3)">${prop?.name||'—'}</div>
+                  </div>
+                </div>
+              </td>
+              <td>Room ${room?.number||'—'} (${room?.type||'—'})</td>
+              <td>${fmtUGX(room?.rent)}</td>
+              <td><span class="badge badge-${pay?.paid?'paid':'unpaid'}">${pay?.paid?'Paid':'Unpaid'}</span></td>
+              <td><a href="tel:${t.phone}" style="color:var(--blue)">${t.phone}</a></td>
+              <td>${fmtDate(t.moveIn)}</td>
+              <td class="td-actions">
+                <button class="btn btn-ghost btn-sm btn-icon" onclick="openEditTenant('${t.id}')" title="Edit">${IC.edit}</button>
+                <button class="btn btn-ghost btn-sm btn-icon" onclick="showTenantReceipts('${t.id}')" title="Receipts">${IC.print}</button>
+                <button class="btn btn-danger btn-sm btn-icon" onclick="deleteTenant('${t.id}')" title="Delete">${IC.trash}</button>
+              </td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`
+  );
+}
+
+// PAYMENTS
+function pagePayments(){
+  const months = getMonths(6);
+  const month = state.payMonth;
+  const tenants = DB.tenants();
+  const payments = DB.ensurePayments(month);
+  const monthPays = payments.filter(p=>p.month===month);
+  const paid = monthPays.filter(p=>p.paid);
+  const unpaid = monthPays.filter(p=>!p.paid);
+  const totalAmount = monthPays.reduce((a,p)=>a+p.amount,0);
+  const paidAmount = paid.reduce((a,p)=>a+p.amount,0);
+
+  return appShell('payments',`Payments — ${monthLabel(month)}`,
+    `<button class="btn btn-primary btn-sm" onclick="markAllPaid()">Mark All Paid</button>`,
+    `<div class="month-grid">
+      ${months.map(m=>`<button class="month-btn ${m===month?'active':''}" onclick="setPayMonth('${m}')">${m.slice(5)+'/'+ m.slice(0,4)}</button>`).join('')}
+    </div>
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Total Expected</div><div class="stat-value" style="font-size:20px">${fmtUGX(totalAmount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Collected</div><div class="stat-value" style="font-size:20px;color:var(--green)">${fmtUGX(paidAmount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Outstanding</div><div class="stat-value" style="font-size:20px;color:var(--accent)">${fmtUGX(totalAmount-paidAmount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Collection Rate</div><div class="stat-value" style="font-size:20px">${totalAmount>0?Math.round((paidAmount/totalAmount)*100):0}%</div></div>
+    </div>
+    ${unpaid.length>0?`<div class="card" style="margin-bottom:16px">
+      <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:14px;color:var(--red)">Unpaid (${unpaid.length})</h3>
+      ${unpaid.map(p=>{
+        const t=DB.getTenant(p.tenantId); const r=DB.getRoom(p.roomId);
+        return `<div class="payment-row">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--red-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--red)">${initials(t?.name||'?')}</div>
+            <div><div style="font-weight:500">${t?.name||'Unknown'}</div><div style="font-size:12px;color:var(--ink3)">Room ${r?.number||'?'} · ${fmtUGX(p.amount)}</div></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge badge-unpaid">Unpaid</span>
+            <button class="btn btn-primary btn-sm" onclick="openMarkPaid('${p.id}')">Mark Paid</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`:''}
+    ${paid.length>0?`<div class="card">
+      <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:14px;color:var(--green)">Paid (${paid.length})</h3>
+      ${paid.map(p=>{
+        const t=DB.getTenant(p.tenantId); const r=DB.getRoom(p.roomId);
+        return `<div class="payment-row">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--green)">${initials(t?.name||'?')}</div>
+            <div><div style="font-weight:500">${t?.name||'Unknown'}</div><div style="font-size:12px;color:var(--ink3)">Room ${r?.number||'?'} · Paid ${fmtDate(p.paidOn)} via ${p.method||'Cash'}</div></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="badge badge-paid">Paid</span>
+            <button class="btn btn-ghost btn-sm btn-icon" onclick="showReceipt('${p.id}')">${IC.print}</button>
+            <button class="btn btn-danger btn-sm" onclick="unmarkPaid('${p.id}')">Undo</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`:''}
+    ${monthPays.length===0?`<div class="empty"><div class="empty-icon">💳</div><div class="empty-title">No tenants to track</div><div class="empty-sub">Add tenants first to start tracking payments</div><button class="btn btn-primary" onclick="nav('tenants')">${IC.plus} Add Tenant</button></div>`:''}
+    `
+  );
+}
+
+// REMINDERS
+function pageReminders(){
+  const tenants = DB.tenants();
+  const month = state.payMonth;
+  const pays = DB.payments().filter(p=>p.month===month);
+  const unpaid = pays.filter(p=>!p.paid);
+  const unpaidTenants = unpaid.map(p=>({...p, tenant:DB.getTenant(p.tenantId), room:DB.getRoom(p.roomId)})).filter(p=>p.tenant);
+
+  return appShell('reminders','Reminders',
+    `<button class="btn btn-primary btn-sm" onclick="sendAllReminders()">📲 Send All</button>`,
+    `<div class="card" style="margin-bottom:16px;background:var(--amber-bg);border-color:rgba(160,92,10,0.2)">
+      <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--amber)">⚡ SMS & WhatsApp Reminders</h3>
+      <p style="font-size:13px;color:var(--ink2)">Send payment reminders to all unpaid tenants via WhatsApp or SMS. In production, connect Africa's Talking API for automated bulk SMS.</p>
+    </div>
+    <div class="reminder-card" style="background:var(--green-bg);border-color:rgba(26,107,58,0.2)">
+      <div class="reminder-icon" style="background:#fff">📅</div>
+      <div style="flex:1">
+        <h4 style="font-size:14px;font-weight:700;margin-bottom:2px">Auto-Remind Schedule</h4>
+        <p style="font-size:13px;color:var(--ink3)">3 days before due · On due date · 3 days after</p>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent)">
+        <span style="font-size:13px;font-weight:500">Active</span>
+      </label>
+    </div>
+    <div style="margin-top:20px">
+      <h3 style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:14px">
+        Unpaid Tenants This Month 
+        <span class="badge badge-unpaid" style="margin-left:8px">${unpaidTenants.length}</span>
+      </h3>
+      ${unpaidTenants.length===0?`<div class="success-box"><strong>All paid!</strong> No reminders needed for ${monthLabel(month)}. 🎉</div>`:
+        unpaidTenants.map(p=>`
+        <div class="reminder-card">
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--blue);flex-shrink:0">${initials(p.tenant.name)}</div>
+          <div style="flex:1">
+            <h4 style="font-size:14px;font-weight:600">${p.tenant.name}</h4>
+            <p style="font-size:12px;color:var(--ink3)">Room ${p.room?.number||'?'} · ${fmtUGX(p.amount)} due</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <button class="btn btn-primary btn-sm" onclick="sendWhatsApp('${p.tenant.phone}','${p.tenant.name}','${p.amount}')">WhatsApp</button>
+            <button class="btn btn-secondary btn-sm" onclick="sendSMS('${p.tenant.phone}','${p.tenant.name}','${p.amount}')">SMS</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:14px">Message Template</h3>
+      <textarea class="form-input" rows="4" id="reminderTemplate">Dear {name}, your rent of {amount} for room {room} is due. Please pay via MTN MoMo to 0772XXXXXX or contact us. Thank you — RentFlow Management.</textarea>
+      <p class="form-hint">Variables: {name} {amount} {room} {due_date}</p>
+      <button class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="saveTemplate()">Save Template</button>
+    </div>
+    `
+  );
+}
+
+// REPORTS
+function pageReports(){
+  const months = getMonths(6);
+  const allPays = DB.payments();
+  const rooms = DB.rooms();
+  const tenants = DB.tenants();
+  const month = state.payMonth;
+  const monthPays = allPays.filter(p=>p.month===month);
+  const monthPaid = monthPays.filter(p=>p.paid);
+  const totalExpected = monthPays.reduce((a,p)=>a+p.amount,0);
+  const totalCollected = monthPaid.reduce((a,p)=>a+p.amount,0);
+  const annualData = months.map(m=>{
+    const mp=allPays.filter(p=>p.month===m&&p.paid);
+    return {month:m,collected:mp.reduce((a,p)=>a+p.amount,0)};
+  });
+  const maxBar = Math.max(...annualData.map(d=>d.collected),1);
+  const occupied = rooms.filter(r=>r.status==='occupied').length;
+
+  return appShell('reports','Reports & Analytics','',
+    `<div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Monthly Revenue</div><div class="stat-value" style="font-size:20px;color:var(--green)">${fmtUGX(totalCollected)}</div><div class="stat-sub">of ${fmtUGX(totalExpected)} expected</div></div>
+      <div class="stat-card"><div class="stat-label">Collection Rate</div><div class="stat-value">${totalExpected>0?Math.round((totalCollected/totalExpected)*100):0}%</div></div>
+      <div class="stat-card"><div class="stat-label">Occupancy Rate</div><div class="stat-value">${rooms.length>0?Math.round((occupied/rooms.length)*100):0}%</div><div class="stat-sub">${occupied}/${rooms.length} rooms</div></div>
+      <div class="stat-card"><div class="stat-label">Annual Forecast</div><div class="stat-value" style="font-size:18px">${fmtUGX(totalCollected*12)}</div><div class="stat-sub">at current rate</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card">
+        <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px">Revenue Trend (6 months)</h3>
+        <div class="bar-chart" style="height:140px">
+          ${annualData.map(d=>`
+            <div class="bar-col">
+              <div style="font-size:10px;color:var(--ink3);margin-bottom:4px">${d.collected>0?fmtUGX(d.collected).replace('UGX ',''):''}</div>
+              <div class="bar" style="height:${d.collected>0?Math.round((d.collected/maxBar)*100):4}px;background:${d.month===month?'var(--accent)':'var(--bg3)'}"></div>
+              <div class="bar-label">${d.month.slice(5)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px">Room Types</h3>
+        ${['Single','Double','Studio','Self-contained'].map(type=>{
+          const c=rooms.filter(r=>r.type===type).length;
+          if(!c) return '';
+          return `<div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+              <span>${type}</span><span style="font-weight:600">${c}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((c/rooms.length)*100)}%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:14px">Income Statement — ${monthLabel(month)}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Property</th><th>Rooms</th><th>Expected</th><th>Collected</th><th>Outstanding</th><th>Rate</th></tr></thead>
+          <tbody>
+          ${DB.props().map(prop=>{
+            const propRooms=DB.rooms().filter(r=>r.propId===prop.id);
+            const propTenants=DB.tenants().filter(t=>t.propId===prop.id);
+            const propPays=monthPays.filter(p=>propTenants.map(t=>t.id).includes(p.tenantId));
+            const exp=propPays.reduce((a,p)=>a+p.amount,0);
+            const coll=propPays.filter(p=>p.paid).reduce((a,p)=>a+p.amount,0);
+            const rate=exp>0?Math.round((coll/exp)*100):0;
+            return `<tr>
+              <td><strong>${prop.name}</strong></td>
+              <td>${propRooms.length}</td>
+              <td>${fmtUGX(exp)}</td>
+              <td style="color:var(--green);font-weight:500">${fmtUGX(coll)}</td>
+              <td style="color:var(--accent)">${fmtUGX(exp-coll)}</td>
+              <td><span class="badge ${rate>=80?'badge-paid':rate>=50?'badge-partial':'badge-unpaid'}">${rate}%</span></td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary btn-sm no-print" style="margin-top:14px" onclick="window.print()">🖨️ Print Report</button>
+    </div>
+    `
+  );
+}
+
+// GUIDE
+function pageGuide(){
+  const tabs = ['deploy','auth','sell','market'];
+  const tabLabels = {deploy:'🚀 Deploy',auth:'🔐 Auth Setup',sell:'💼 Sell',market:'📣 Market'};
+  return appShell('guide','Guide & Tutorials','',
+    `<div class="guide-tabs">
+      ${tabs.map(t=>`<button class="guide-tab ${state.guideTab===t?'active':''}" onclick="setGuideTab('${t}')">${tabLabels[t]}</button>`).join('')}
+    </div>
+    <div id="guideBody">${renderGuideTab(state.guideTab)}</div>
+    `
+  );
+}
+
+function renderGuideTab(tab){
+  if(tab==='deploy') return `
+<div class="guide-content active">
+  <div class="success-box"><strong>Goal:</strong> Get RentFlow live on the internet in under 30 minutes, for free.</div>
+  <div style="margin-top:20px">
+  <div class="guide-step">
+    <div class="guide-step-num">1</div>
+    <div class="guide-step-body">
+      <h4>Download & Prepare Your Files</h4>
+      <p>You need these 3 files in a folder: <code style="background:var(--bg2);padding:2px 6px;border-radius:4px">index.html</code>, <code style="background:var(--bg2);padding:2px 6px;border-radius:4px">sw.js</code>, <code style="background:var(--bg2);padding:2px 6px;border-radius:4px">manifest.json</code>. That's it — no build tools, no npm, no setup.</p>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">2</div>
+    <div class="guide-step-body">
+      <h4>Option A: Deploy to Vercel (Recommended — 2 minutes)</h4>
+      <p>Create a free account at vercel.com, then drag your project folder into the Vercel dashboard. Done — you get a live HTTPS URL instantly.</p>
+      <div class="code-block">1. Go to vercel.com → Sign up free
+2. Click "Add New Project"
+3. Drag your project folder onto the upload area
+4. Click Deploy
+5. Your URL: https://rentflow-yourname.vercel.app</div>
+      <div class="tip-box"><strong>Custom domain:</strong> Buy rentflowug.com (~$10/year on Namecheap), then connect it in Vercel Settings → Domains. Takes 5 minutes.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">3</div>
+    <div class="guide-step-body">
+      <h4>Option B: Deploy to Netlify (Also free)</h4>
+      <div class="code-block">1. Go to netlify.com → Sign up free
+2. Click "Deploy manually"
+3. Drag your project folder
+4. Live in 60 seconds</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">4</div>
+    <div class="guide-step-body">
+      <h4>Option C: GitHub + Render (If you want a backend)</h4>
+      <p>When you're ready to add a real database (PostgreSQL) and real auth (JWT tokens), use this stack:</p>
+      <div class="code-block">Frontend: Vercel (free)
+Backend: Render.com (free tier)
+Database: Supabase.com (free tier — 500MB)
+Auth: Supabase Auth (built in)
+SMS: Africa's Talking API (UGX 20–30 per SMS)</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">5</div>
+    <div class="guide-step-body">
+      <h4>Make it Installable (PWA)</h4>
+      <p>Your app already has a service worker and manifest. When deployed on HTTPS, users can install it on their Android phone home screen like a native app.</p>
+      <div class="success-box"><strong>Test it:</strong> Open Chrome on Android → visit your URL → tap the banner "Add to Home Screen" → it installs like a real app, works offline, and has no browser bar.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">6</div>
+    <div class="guide-step-body">
+      <h4>Connect Africa's Talking for Real SMS</h4>
+      <div class="code-block">1. Register at africastalking.com
+2. Create an app → get API Key
+3. Add this to your backend:
+
+const AfricasTalking = require('africastalking');
+const at = AfricasTalking({ apiKey, username });
+const sms = at.SMS;
+
+await sms.send({
+  to: ['+256772123456'],
+  message: 'Rent reminder: UGX 150,000 due today'
+});</div>
+      <div class="tip-box"><strong>Cost:</strong> About UGX 20–30 per SMS in Uganda. With 200 tenants, sending 2 reminders each = UGX 8,000–12,000/month in SMS costs.</div>
+    </div>
+  </div>
+  </div>
+</div>`;
+
+  if(tab==='auth') return `
+<div class="guide-content active">
+  <div class="success-box"><strong>Goal:</strong> Replace the localStorage demo auth with real authentication using Supabase — free, secure, production-ready.</div>
+  <div style="margin-top:20px">
+  <div class="guide-step">
+    <div class="guide-step-num">1</div>
+    <div class="guide-step-body">
+      <h4>Create a Free Supabase Project</h4>
+      <p>Supabase is a free, open-source Firebase alternative with PostgreSQL, Auth, and file storage built in. Perfect for this SaaS.</p>
+      <div class="code-block">1. Go to supabase.com → Sign up free
+2. Click "New Project"
+3. Name: rentflow-uganda
+4. Database Password: (save this!)
+5. Region: closest to Uganda (eu-west-1)
+6. Click "Create new project" → wait 2 minutes</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">2</div>
+    <div class="guide-step-body">
+      <h4>Set Up the Database Schema</h4>
+      <p>In Supabase → SQL Editor, run this to create your tables:</p>
+      <div class="code-block">-- Properties table
+create table properties (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users,
+  name text not null,
+  address text,
+  type text default 'hostel',
+  created_at timestamptz default now()
+);
+
+-- Rooms table  
+create table rooms (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid references properties(id) on delete cascade,
+  number text not null,
+  type text default 'Single',
+  rent integer not null,
+  status text default 'vacant'
+);
+
+-- Tenants table
+create table tenants (
+  id uuid primary key default gen_random_uuid(),
+  room_id uuid references rooms(id),
+  property_id uuid references properties(id),
+  user_id uuid references auth.users,
+  name text not null,
+  phone text,
+  email text,
+  id_number text,
+  move_in date,
+  created_at timestamptz default now()
+);
+
+-- Payments table
+create table payments (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid references tenants(id) on delete cascade,
+  month text not null,
+  amount integer not null,
+  paid boolean default false,
+  paid_on date,
+  method text,
+  created_at timestamptz default now()
+);
+
+-- Row Level Security (IMPORTANT!)
+alter table properties enable row level security;
+alter table rooms enable row level security;
+alter table tenants enable row level security;
+alter table payments enable row level security;
+
+-- Policies: users only see their own data
+create policy "own properties" on properties for all using (auth.uid() = user_id);
+create policy "own tenants" on tenants for all using (auth.uid() = user_id);</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">3</div>
+    <div class="guide-step-body">
+      <h4>Connect Supabase to Your App</h4>
+      <p>Replace localStorage calls in app.js with Supabase API calls:</p>
+      <div class="code-block">// Install the Supabase client
+// In index.html, add before your script:
+&lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"&gt;&lt;/script&gt;
+
+// Initialize
+const supabase = supabase.createClient(
+  'https://YOUR_PROJECT.supabase.co',
+  'YOUR_ANON_KEY'  // Found in Settings → API
+);
+
+// Register user
+const { data, error } = await supabase.auth.signUp({
+  email: 'user@email.com',
+  password: 'password123'
+});
+
+// Login
+const { data, error } = await supabase.auth.signInWithPassword({
+  email, password
+});
+
+// Get properties
+const { data: props } = await supabase
+  .from('properties')
+  .select('*')
+  .eq('user_id', supabase.auth.user().id);</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">4</div>
+    <div class="guide-step-body">
+      <h4>Add Stripe/Flutterwave for Payments</h4>
+      <p>To charge landlords their monthly subscription, integrate Flutterwave (best for Uganda):</p>
+      <div class="code-block">// Flutterwave is easier than Stripe for Uganda
+// Register at flutterwave.com → get API keys
+
+// Add to your checkout page:
+FlutterwaveCheckout({
+  public_key: "FLWPUBK_TEST-XXXXX",
+  tx_ref: "rentflow-" + Date.now(),
+  amount: 50000,  // UGX 50,000
+  currency: "UGX",
+  payment_options: "mobilemoney,card",
+  customer: { email, name, phone_number },
+  callback: (data) => { activatePlan(data.tx_ref); },
+  customizations: {
+    title: "RentFlow Pro Plan",
+    description: "Monthly subscription"
+  }
+});</div>
+      <div class="tip-box"><strong>Note:</strong> Flutterwave supports MTN Mobile Money & Airtel Money directly — perfect for Uganda landlords who may not have cards.</div>
+    </div>
+  </div>
+  </div>
+</div>`;
+
+  if(tab==='sell') return `
+<div class="guide-content active">
+  <div class="success-box"><strong>Goal:</strong> Sign your first 5 paying clients in 30 days. Here's exactly how.</div>
+  <div style="margin-top:20px">
+  <div class="guide-step">
+    <div class="guide-step-num">1</div>
+    <div class="guide-step-body">
+      <h4>Build Your Target List (Day 1–2)</h4>
+      <p>Open Google Maps and search "hostels near Makerere University", "hostels Kikoni", "hostels Wandegeya". Write down 20 names, addresses, and phone numbers in a spreadsheet. These are your first prospects.</p>
+      <div class="tip-box"><strong>Target first:</strong> Hostels with 10+ rooms that are managed by a single person. They have the most pain and will pay fastest.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">2</div>
+    <div class="guide-step-body">
+      <h4>The WhatsApp Pre-Approach (Day 3)</h4>
+      <p>Before visiting, send this WhatsApp message to the landlord's number:</p>
+      <div class="code-block">Hello [Name], my name is [Your Name]. I've built 
+a simple system to help hostel owners in Kampala 
+track rent payments and send automatic reminders 
+to tenants. It takes 10 minutes to set up and 
+costs less than one tenant's rent per month.
+
+Can I show you how it works? Takes 5 minutes.
+I can come to you at your convenience.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">3</div>
+    <div class="guide-step-body">
+      <h4>The In-Person Demo (Day 4–7)</h4>
+      <p>Show up, open your phone or laptop, and walk through these screens in exactly this order:</p>
+      <div class="code-block">1. Show Dashboard → "This is what you see every morning"
+2. Show unpaid tenant list → "See who hasn't paid instantly"
+3. Mark a payment paid → "One tap — done"
+4. Show the receipt → "WhatsApp receipt to tenant automatically"
+5. Show reminders → "System sends reminders, you don't chase anyone"
+
+Say: "Can I add your property and one room right now 
+so you can see how it looks with your actual data?"</div>
+      <div class="success-box"><strong>Close the deal:</strong> "I want to give you the first month completely free. No payment, no contract. If it helps you, then we talk about the subscription. Deal?"</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">4</div>
+    <div class="guide-step-body">
+      <h4>Handling the Main Objections</h4>
+      <div class="code-block">"I already use Excel"
+→ "Excel can't send automatic reminders or 
+   generate receipts. This does it while you sleep."
+
+"It's too expensive" 
+→ "UGX 50,000 is less than one tenant's rent.
+   If it recovers one late payment, it pays for itself."
+
+"I'm not good with technology"
+→ "That's exactly why I made it for a regular Android.
+   Let me show you — 5 minutes to add all your rooms."
+
+"I need to think about it"
+→ "I understand. Can I set it up for free this week 
+   so you can actually try it with your tenants?"</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">5</div>
+    <div class="guide-step-body">
+      <h4>The Referral Flywheel</h4>
+      <p>After a client is happy (2–3 weeks in), say:</p>
+      <div class="code-block">"I'm glad it's helping. Do you know any other 
+landlords who struggle with the same problems?
+If you refer one person who signs up, I'll give 
+you one month free. No limit on referrals."</div>
+      <div class="tip-box"><strong>Landlords know landlords.</strong> In Kampala, property owners socialize in the same WhatsApp groups and SACCOs. One happy client = 3–5 referrals.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">6</div>
+    <div class="guide-step-body">
+      <h4>Your 30-Day Sales Targets</h4>
+      <div class="code-block">Week 1: Contact 20 landlords via WhatsApp
+Week 2: Get 8 meetings booked, do 5 demos
+Week 3: Convert 2–3 to free trials
+Week 4: Convert 1–2 to paid (UGX 50,000/mo each)
+
+By Day 30: 1–2 paying clients
+By Day 60: 5–8 paying clients
+By Day 90: 10–15 paying clients (UGX 500K–750K/mo)</div>
+    </div>
+  </div>
+  </div>
+</div>`;
+
+  if(tab==='market') return `
+<div class="guide-content active">
+  <div class="success-box"><strong>Goal:</strong> Build awareness so landlords come to you — not the other way around.</div>
+  <div style="margin-top:20px">
+  <div class="guide-step">
+    <div class="guide-step-num">1</div>
+    <div class="guide-step-body">
+      <h4>Facebook Groups (Free, High ROI)</h4>
+      <p>Join and post in these types of Uganda Facebook groups:</p>
+      <div class="code-block">Search and join:
+• "Kampala Real Estate & Property" groups
+• "Uganda Landlords & Property Owners"
+• "Makerere University Housing" 
+• "Kampala Business Community"
+• "Uganda Entrepreneurs Network"
+
+Post this weekly (vary the wording):
+"Any hostel/apartment owners here struggling to 
+track who has paid rent? I built a simple Ugandan 
+system that sends WhatsApp reminders automatically 
+and works on any phone. Happy to demo for free 🙂"</div>
+      <div class="tip-box"><strong>Don't spam.</strong> Provide value first — answer landlord questions in the group for 2 weeks before posting about your product. Build trust.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">2</div>
+    <div class="guide-step-body">
+      <h4>WhatsApp Business Profile</h4>
+      <p>Set up a professional WhatsApp Business account for RentFlow:</p>
+      <div class="code-block">Business name: RentFlow Uganda
+Category: Software / Technology
+Description: Rent tracking & tenant management 
+             for Kampala landlords
+Business hours: Mon–Sat 8am–8pm
+Website: your deployed URL
+Greeting message: "Welcome to RentFlow! 
+We help landlords track rent & send payment 
+reminders automatically. Reply 'DEMO' to see 
+how it works."</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">3</div>
+    <div class="guide-step-body">
+      <h4>Google Business Profile (Free)</h4>
+      <p>Create a Google Business listing so landlords searching "rental management software Uganda" or "hostel management app Kampala" can find you.</p>
+      <div class="code-block">1. Go to business.google.com
+2. Add business: "RentFlow Uganda"
+3. Category: "Software Company"
+4. Service area: Kampala, Uganda
+5. Add your website URL
+6. Get 5+ reviews from your first clients</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">4</div>
+    <div class="guide-step-body">
+      <h4>Content Marketing (Month 2+)</h4>
+      <p>Write short, helpful posts for Ugandan landlords. Share on Facebook, LinkedIn, and Twitter/X:</p>
+      <div class="code-block">Content ideas that get clicks:
+• "5 Signs Your Rental Business Needs a System"
+• "How Much Are You Losing to Late Rent Payments?"
+• "MTN Mobile Money for Rent: Complete Guide"
+• "How to Screen Tenants in Uganda (Free Template)"
+• "Makerere Hostel Market: What Rooms Rent for in 2025"</div>
+      <div class="tip-box"><strong>SEO tip:</strong> When landlords Google "hostel management software Uganda" or "rent tracking app Uganda" — if you've published 10 useful articles, your site shows up for free.</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">5</div>
+    <div class="guide-step-body">
+      <h4>Paid Ads (Month 3, Once You Have Cash Flow)</h4>
+      <div class="code-block">Meta (Facebook) Ads — Start with UGX 20,000/day:
+• Target: Uganda, ages 30–60, interests: real estate, 
+  property management, landlord, housing
+• Ad copy: "Kampala landlords: stop chasing rent 
+  on WhatsApp. RentFlow tracks payments and sends 
+  automatic reminders. Try free for 30 days."
+• Landing page: your homepage CTA
+
+Google Ads — Search ads for:
+• "hostel management software uganda"
+• "rent tracking app kampala"  
+• "property management system uganda"
+Budget: UGX 10,000–20,000/day to start</div>
+    </div>
+  </div>
+  <div class="guide-step">
+    <div class="guide-step-num">6</div>
+    <div class="guide-step-body">
+      <h4>Partnership Channels</h4>
+      <div class="code-block">Partner with:
+• Uganda Real Estate Association (AREA Uganda)
+• Local SACCOs that have landlord members
+• Building material suppliers (they know developers)
+• MTN/Airtel business teams (they love MoMo integrations)
+• University accommodation offices
+
+Offer them: 
+• Commission per referral (UGX 25,000 per signup)
+• Co-branded materials
+• Free accounts for their recommended clients</div>
+    </div>
+  </div>
+  </div>
+</div>`;
+  return '';
+}
+
+// ============================================================
+// ACTIONS & MODALS
+// ============================================================
+
+function doLogin(){
+  const email = document.getElementById('loginEmail')?.value?.trim();
+  const pass = document.getElementById('loginPass')?.value;
+  const users = S.get('users')||[];
+  const user = users.find(u=>u.email===email && u.password===pass);
+  if(!user){ showAuthError('authError','authErrorMsg','Invalid email or password'); return; }
+  state.user = user; S.set('user',user);
+  toast('Welcome back, '+user.name.split(' ')[0]+'!','success');
+  nav('dashboard');
+}
+
+function demoLogin(){
+  const users = S.get('users')||[];
+  let demo = users.find(u=>u.email==='demo@rentflow.ug');
+  if(!demo){
+    demo = {id:'demo_'+Date.now(),name:'Demo Landlord',email:'demo@rentflow.ug',password:'demo1234',phone:'0772000000',plan:'Pro'};
+    S.set('users',[...users,demo]);
+    seedData(demo.id);
+  }
+  state.user=demo; S.set('user',demo);
+  toast('Welcome! This is a demo account 🎉','success');
+  nav('dashboard');
+}
+
+function doRegister(){
+  const name=document.getElementById('regName')?.value?.trim();
+  const email=document.getElementById('regEmail')?.value?.trim();
+  const phone=document.getElementById('regPhone')?.value?.trim();
+  const pass=document.getElementById('regPass')?.value;
+  const plan=document.getElementById('regPlan')?.value;
+  if(!name||!email||!pass){ showAuthError('regError','regErrorMsg','Please fill all fields'); return; }
+  if(pass.length<6){ showAuthError('regError','regErrorMsg','Password must be at least 6 characters'); return; }
+  const users=S.get('users')||[];
+  if(users.find(u=>u.email===email)){ showAuthError('regError','regErrorMsg','Email already registered'); return; }
+  const user={id:'u'+Date.now(),name,email,phone,password:pass,plan,createdAt:new Date().toISOString()};
+  S.set('users',[...users,user]);
+  state.user=user; S.set('user',user);
+  seedData(user.id);
+  toast('Account created! Welcome to RentFlow 🎉','success');
+  nav('dashboard');
+}
+
+function showAuthError(wrapId, msgId, msg){
+  const w=document.getElementById(wrapId); const m=document.getElementById(msgId);
+  if(w&&m){w.style.display='block';m.textContent=msg;}
+}
+
+function doLogout(){
+  state.user=null; S.del('user');
+  toast('Signed out');
+  nav('landing');
+}
+
+function setPayMonth(m){
+  state.payMonth=m;
+  if(['payments','reports','dashboard'].includes(state.page)) render();
+}
+
+function setGuideTab(t){
+  state.guideTab=t;
+  const body=document.getElementById('guideBody');
+  if(body) body.innerHTML=renderGuideTab(t);
+  document.querySelectorAll('.guide-tab').forEach(b=>b.classList.toggle('active',b.onclick.toString().includes("'"+t+"'")));
+}
+
+function markPaid(payId){
+  const pays=DB.payments();
+  const i=pays.findIndex(p=>p.id===payId);
+  if(i<0) return;
+  pays[i].paid=true;
+  pays[i].paidOn=new Date().toISOString().slice(0,10);
+  pays[i].method='Cash';
+  DB.savePayments(pays);
+  toast('Payment marked as paid','success');
+  render();
+}
+
+function unmarkPaid(payId){
+  const pays=DB.payments();
+  const i=pays.findIndex(p=>p.id===payId);
+  if(i<0) return;
+  pays[i].paid=false; pays[i].paidOn=null; pays[i].method=null;
+  DB.savePayments(pays);
+  toast('Payment marked as unpaid');
+  render();
+}
+
+function markAllPaid(){
+  const pays=DB.payments();
+  const month=state.payMonth;
+  pays.forEach(p=>{
+    if(p.month===month && !p.paid){
+      p.paid=true; p.paidOn=new Date().toISOString().slice(0,10); p.method='Cash';
+    }
+  });
+  DB.savePayments(pays);
+  toast('All payments marked as paid','success');
+  render();
+}
+
+function openMarkPaid(payId){
+  const pay=DB.payments().find(p=>p.id===payId);
+  const t=pay?DB.getTenant(pay.tenantId):null;
+  openModal(`
+    <div class="modal-header">
+      <h3 class="modal-title">Mark as Paid</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button>
+    </div>
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:16px">Recording payment for <strong>${t?.name||'tenant'}</strong> — ${fmtUGX(pay?.amount)}</p>
+    <div class="form-group"><label class="form-label">Payment Method</label>
+      <select class="form-input form-select" id="payMethod">
+        <option>Cash</option><option>MTN Mobile Money</option><option>Airtel Money</option><option>Bank Transfer</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Date Paid</label>
+      <input class="form-input" type="date" id="payDate" value="${new Date().toISOString().slice(0,10)}">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmMarkPaid('${payId}')">Confirm Payment</button>
+    </div>`);
+}
+
+function confirmMarkPaid(payId){
+  const method=document.getElementById('payMethod')?.value;
+  const date=document.getElementById('payDate')?.value;
+  const pays=DB.payments();
+  const i=pays.findIndex(p=>p.id===payId);
+  if(i>=0){
+    pays[i].paid=true; pays[i].paidOn=date; pays[i].method=method;
+    DB.savePayments(pays);
+    toast('Payment recorded','success');
+    closeModal(); render();
+  }
+}
+
+function showReceipt(payId){
+  const pay=DB.payments().find(p=>p.id===payId);
+  if(!pay) return;
+  const t=DB.getTenant(pay.tenantId);
+  const r=DB.getRoom(pay.roomId);
+  const prop=DB.props().find(p=>p.id===t?.propId);
+  openModal(`
+    <div class="modal-header receipt-modal">
+      <h3 class="modal-title">Payment Receipt</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button>
+    </div>
+    <div class="receipt" id="receiptBody">
+      <div class="receipt-header">
+        <div class="receipt-logo">Rent<span>Flow</span></div>
+        <div class="receipt-sub">Official Payment Receipt</div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:4px">${prop?.name||'Property'}</div>
+      </div>
+      <div class="receipt-row"><span>Receipt No.</span><span>#RF-${payId.slice(-6).toUpperCase()}</span></div>
+      <div class="receipt-row"><span>Date</span><span>${fmtDate(pay.paidOn)}</span></div>
+      <div class="receipt-row"><span>Tenant</span><span>${t?.name||'—'}</span></div>
+      <div class="receipt-row"><span>Room</span><span>Room ${r?.number||'—'} (${r?.type||'—'})</span></div>
+      <div class="receipt-row"><span>Period</span><span>${monthLabel(pay.month)}</span></div>
+      <div class="receipt-row"><span>Method</span><span>${pay.method||'Cash'}</span></div>
+      <div class="receipt-row total"><span>AMOUNT PAID</span><span style="color:var(--green)">${fmtUGX(pay.amount)}</span></div>
+      <div class="receipt-footer">This is an official receipt from RentFlow Uganda<br>Thank you for your payment!</div>
+    </div>
+    <div class="modal-footer no-print">
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">${IC.print} Print Receipt</button>
+    </div>`);
+}
+
+function showTenantReceipts(tenantId){
+  const pays=DB.payments().filter(p=>p.tenantId===tenantId && p.paid);
+  const t=DB.getTenant(tenantId);
+  openModal(`
+    <div class="modal-header">
+      <h3 class="modal-title">Receipts — ${t?.name}</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button>
+    </div>
+    ${pays.length===0?'<p style="color:var(--ink3);font-size:13px">No payments recorded yet.</p>':
+    pays.map(p=>`
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div><div style="font-weight:500">${monthLabel(p.month)}</div><div style="font-size:12px;color:var(--ink3)">${fmtDate(p.paidOn)} · ${p.method||'Cash'}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-weight:600">${fmtUGX(p.amount)}</span>
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="closeModal();setTimeout(()=>showReceipt('${p.id}'),200)">${IC.print}</button>
+        </div>
+      </div>`).join('')}
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal()">Done</button></div>`);
+}
+
+function openRoomDetail(roomId){
+  const room=DB.getRoom(roomId);
+  const tenant=DB.getRoomTenant(roomId);
+  const pay=tenant?DB.getPayment(tenant.id,state.payMonth):null;
+  openModal(`
+    <div class="modal-header">
+      <h3 class="modal-title">Room ${room?.number}</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button>
+    </div>
+    <div style="display:grid;gap:12px">
+      <div class="card card-sm" style="background:var(--bg2)">
+        <div class="form-label">Room Details</div>
+        <div>Type: <strong>${room?.type}</strong> · Rent: <strong>${fmtUGX(room?.rent)}/mo</strong></div>
+      </div>
+      ${tenant?`<div class="card card-sm" style="background:var(--bg2)">
+        <div class="form-label">Current Tenant</div>
+        <div style="font-weight:600">${tenant.name}</div>
+        <div style="font-size:12px;color:var(--ink3)">${tenant.phone} · ID: ${tenant.idNo||'—'}</div>
+        <div style="font-size:12px;color:var(--ink3)">Move-in: ${fmtDate(tenant.moveIn)}</div>
+      </div>
+      <div class="card card-sm" style="background:${pay?.paid?'var(--green-bg)':'var(--red-bg)'}">
+        <div class="form-label">This Month's Payment</div>
+        <div style="font-weight:600;color:${pay?.paid?'var(--green)':'var(--red)'}">${pay?.paid?'PAID — '+fmtDate(pay.paidOn):'UNPAID — '+fmtUGX(pay?.amount||room?.rent)+' due'}</div>
+      </div>`:'<div class="card card-sm" style="background:var(--green-bg)"><div class="form-label">Tenant</div><div>Room is vacant</div></div>'}
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      ${pay&&!pay.paid?`<button class="btn btn-primary" onclick="closeModal();openMarkPaid('${pay.id}')">Mark Paid</button>`:''}
+    </div>`);
+}
+
+// ADD / EDIT MODALS
+function openAddProperty(){
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Add Property</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-group"><label class="form-label">Property Name</label><input class="form-input" id="pName" placeholder="e.g. Makerere Heights Hostel"></div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="pAddr" placeholder="e.g. Kikoni, Kampala"></div>
+    <div class="form-group"><label class="form-label">Type</label><select class="form-input form-select" id="pType"><option>hostel</option><option>apartment</option><option>bedsitter</option><option>self-contained</option></select></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveProperty()">Add Property</button></div>`);
+}
+
+function saveProperty(id){
+  const name=document.getElementById('pName')?.value?.trim();
+  const addr=document.getElementById('pAddr')?.value?.trim();
+  const type=document.getElementById('pType')?.value;
+  if(!name){ toast('Property name required','error'); return; }
+  const props=DB.props();
+  if(id){
+    const i=props.findIndex(p=>p.id===id);
+    if(i>=0){props[i].name=name;props[i].address=addr;props[i].type=type;}
+  } else {
+    props.push({id:'p'+Date.now(),name,address:addr,type,rooms:0});
+  }
+  DB.saveProps(props);
+  toast(id?'Property updated':'Property added','success');
+  closeModal(); render();
+}
+
+function openEditProperty(id){
+  const p=DB.props().find(x=>x.id===id);
+  if(!p) return;
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Edit Property</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-group"><label class="form-label">Property Name</label><input class="form-input" id="pName" value="${p.name}"></div>
+    <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="pAddr" value="${p.address||''}"></div>
+    <div class="form-group"><label class="form-label">Type</label><select class="form-input form-select" id="pType"><option ${p.type==='hostel'?'selected':''}>hostel</option><option ${p.type==='apartment'?'selected':''}>apartment</option><option ${p.type==='bedsitter'?'selected':''}>bedsitter</option><option ${p.type==='self-contained'?'selected':''}>self-contained</option></select></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveProperty('${id}')">Save</button></div>`);
+}
+
+function deleteProperty(id){
+  if(!confirm('Delete this property and all its rooms?')) return;
+  DB.saveProps(DB.props().filter(p=>p.id!==id));
+  DB.saveRooms(DB.rooms().filter(r=>r.propId!==id));
+  toast('Property deleted'); render();
+}
+
+function openAddRoom(propId){
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Add Room</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Room Number</label><input class="form-input" id="rNum" placeholder="e.g. 101"></div>
+      <div class="form-group"><label class="form-label">Type</label><select class="form-input form-select" id="rType"><option>Single</option><option>Double</option><option>Studio</option><option>Self-contained</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Monthly Rent (UGX)</label><input class="form-input" id="rRent" type="number" placeholder="e.g. 150000"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRoom(null,'${propId}')">Add Room</button></div>`);
+}
+
+function saveRoom(id, propId){
+  const num=document.getElementById('rNum')?.value?.trim();
+  const type=document.getElementById('rType')?.value;
+  const rent=parseInt(document.getElementById('rRent')?.value)||0;
+  if(!num){ toast('Room number required','error'); return; }
+  const rooms=DB.rooms();
+  if(id){
+    const i=rooms.findIndex(r=>r.id===id);
+    if(i>=0){rooms[i].number=num;rooms[i].type=type;rooms[i].rent=rent;}
+  } else {
+    const pid=propId||DB.props()[0]?.id;
+    rooms.push({id:'r'+Date.now(),propId:pid,number:num,type,rent,status:'vacant'});
+  }
+  DB.saveRooms(rooms);
+  toast(id?'Room updated':'Room added','success');
+  closeModal(); render();
+}
+
+function openEditRoom(id){
+  const r=DB.getRoom(id); if(!r) return;
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Edit Room ${r.number}</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Room Number</label><input class="form-input" id="rNum" value="${r.number}"></div>
+      <div class="form-group"><label class="form-label">Type</label><select class="form-input form-select" id="rType"><option ${r.type==='Single'?'selected':''}>Single</option><option ${r.type==='Double'?'selected':''}>Double</option><option ${r.type==='Studio'?'selected':''}>Studio</option><option ${r.type==='Self-contained'?'selected':''}>Self-contained</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Monthly Rent (UGX)</label><input class="form-input" id="rRent" type="number" value="${r.rent}"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRoom('${id}')">Save</button></div>`);
+}
+
+function deleteRoom(id){
+  if(!confirm('Delete this room?')) return;
+  DB.saveRooms(DB.rooms().filter(r=>r.id!==id));
+  toast('Room deleted'); render();
+}
+
+function openAddTenant(){
+  const rooms=DB.rooms().filter(r=>r.status==='vacant');
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Add Tenant</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="tName" placeholder="e.g. John Ssali"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="tPhone" placeholder="0772000000"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email (optional)</label><input class="form-input" id="tEmail" type="email" placeholder="john@email.com"></div>
+      <div class="form-group"><label class="form-label">ID Number (optional)</label><input class="form-input" id="tId" placeholder="CM123456"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Assign Room</label>
+        <select class="form-input form-select" id="tRoom">
+          ${rooms.length===0?'<option value="">No vacant rooms — add rooms first</option>':rooms.map(r=>`<option value="${r.id}">Room ${r.number} (${r.type}) — ${fmtUGX(r.rent)}/mo</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Move-in Date</label><input class="form-input" type="date" id="tMoveIn" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTenant()">Add Tenant</button></div>`);
+}
+
+function openAddTenantToRoom(roomId){
+  const room=DB.getRoom(roomId);
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Add Tenant to Room ${room?.number}</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="tName" placeholder="e.g. John Ssali"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="tPhone" placeholder="0772000000"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email (optional)</label><input class="form-input" id="tEmail" type="email"></div>
+      <div class="form-group"><label class="form-label">ID Number (optional)</label><input class="form-input" id="tId" placeholder="CM123456"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Move-in Date</label><input class="form-input" type="date" id="tMoveIn" value="${new Date().toISOString().slice(0,10)}"></div>
+    <input type="hidden" id="tRoom" value="${roomId}">
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTenant()">Add Tenant</button></div>`);
+}
+
+function saveTenant(id){
+  const name=document.getElementById('tName')?.value?.trim();
+  const phone=document.getElementById('tPhone')?.value?.trim();
+  const email=document.getElementById('tEmail')?.value?.trim();
+  const idNo=document.getElementById('tId')?.value?.trim();
+  const roomId=document.getElementById('tRoom')?.value;
+  const moveIn=document.getElementById('tMoveIn')?.value;
+  if(!name||!phone){ toast('Name and phone required','error'); return; }
+  if(!roomId){ toast('Please select a room','error'); return; }
+  const room=DB.getRoom(roomId);
+  const tenants=DB.tenants();
+  const rooms=DB.rooms();
+  if(id){
+    const i=tenants.findIndex(t=>t.id===id);
+    if(i>=0){ tenants[i]={...tenants[i],name,phone,email,idNo,moveIn}; }
+  } else {
+    const ri=rooms.findIndex(r=>r.id===roomId);
+    if(ri>=0) rooms[ri].status='occupied';
+    DB.saveRooms(rooms);
+    tenants.push({id:'t'+Date.now(),roomId,propId:room?.propId,name,phone,email,idNo,moveIn,createdAt:new Date().toISOString()});
+  }
+  DB.saveTenants(tenants);
+  toast(id?'Tenant updated':'Tenant added','success');
+  closeModal(); render();
+}
+
+function openEditTenant(id){
+  const t=DB.getTenant(id); if(!t) return;
+  const room=DB.getRoom(t.roomId);
+  openModal(`
+    <div class="modal-header"><h3 class="modal-title">Edit Tenant</h3><button class="btn btn-ghost btn-icon" onclick="closeModal()">${IC.x}</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="tName" value="${t.name}"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="tPhone" value="${t.phone}"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="tEmail" value="${t.email||''}"></div>
+      <div class="form-group"><label class="form-label">ID Number</label><input class="form-input" id="tId" value="${t.idNo||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Move-in Date</label><input class="form-input" type="date" id="tMoveIn" value="${t.moveIn}"></div>
+    <input type="hidden" id="tRoom" value="${t.roomId}">
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTenant('${id}')">Save</button></div>`);
+}
+
+function deleteTenant(id){
+  if(!confirm('Remove this tenant from the system?')) return;
+  const t=DB.getTenant(id);
+  if(t){
+    const rooms=DB.rooms(); const ri=rooms.findIndex(r=>r.id===t.roomId);
+    if(ri>=0) rooms[ri].status='vacant'; DB.saveRooms(rooms);
+  }
+  DB.saveTenants(DB.tenants().filter(t=>t.id!==id));
+  DB.savePayments(DB.payments().filter(p=>p.tenantId!==id));
+  toast('Tenant removed'); render();
+}
+
+function sendWhatsApp(phone, name, amount){
+  const msg=encodeURIComponent(`Dear ${name}, your rent of UGX ${Number(amount).toLocaleString()} is due this month. Please pay via MTN MoMo to 0772XXXXXX or contact management. Thank you — RentFlow Management.`);
+  const clean=phone.replace(/^0/,'256');
+  window.open(`https://wa.me/${clean}?text=${msg}`,'_blank');
+}
+
+function sendSMS(phone, name, amount){
+  toast(`SMS reminder queued for ${name} (${phone}). Connect Africa\'s Talking API to send real SMS.`);
+}
+
+function sendAllReminders(){
+  const month=state.payMonth;
+  const unpaid=DB.payments().filter(p=>p.month===month&&!p.paid);
+  if(!unpaid.length){ toast('No unpaid tenants to remind','success'); return; }
+  toast(`Reminders queued for ${unpaid.length} tenants. Connect Africa's Talking to send real SMS.`);
+}
+
+function saveTemplate(){
+  toast('Template saved','success');
+}
+
+// ============================================================
+// SIDEBAR TOGGLE
+// ============================================================
+function toggleSidebar(){
+  document.getElementById('sidebar')?.classList.toggle('open');
+  document.getElementById('sidebarOverlay')?.classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar')?.classList.remove('open');
+  document.getElementById('sidebarOverlay')?.classList.remove('open');
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){
+  const el=document.getElementById('app');
+  if(!state.user){
+    if(state.page==='register') el.innerHTML=pageRegister();
+    else if(state.page==='login') el.innerHTML=pageLogin();
+    else el.innerHTML=pageLanding();
+    return;
+  }
+  const pages={
+    dashboard:pageDashboard,
+    properties:pageProperties,
+    rooms:pageRooms,
+    tenants:pageTenants,
+    payments:pagePayments,
+    reminders:pageReminders,
+    reports:pageReports,
+    guide:pageGuide,
+  };
+  const fn=pages[state.page]||pageDashboard;
+  el.innerHTML=fn();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded',()=>{
+  // Register service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  }
+  // Restore session
+  state.user=S.get('user');
+  // Hash routing
+  const hash=location.hash.replace('#','');
+  if(hash && ['landing','login','register','dashboard','properties','rooms','tenants','payments','reminders','reports','guide'].includes(hash)){
+    state.page=hash;
+  } else if(!state.user){
+    state.page='landing';
+  } else {
+    state.page='dashboard';
+  }
+  render();
+  // Update URL hash on nav
+  const origNav=window.nav||nav;
+  window.navOrig=nav;
+});
+
+// Keyboard shortcut: Escape closes modal
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+});
+</script>
+</body>
+</html>
