@@ -278,17 +278,21 @@ tr:hover td{background:var(--bg2)}
 .land-cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .land-features{padding:60px 40px;max-width:960px;margin:0 auto}
 @media(max-width:600px){.land-features{padding:40px 20px}}
-.land-feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:32px}
+.land-feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:32px}
 .land-feat{
-  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:22px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;
+  transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column;
 }
-.land-feat-icon{
-  width:40px;height:40px;border-radius:10px;
-  display:flex;align-items:center;justify-content:center;
-  font-size:20px;margin-bottom:14px;
+.land-feat:hover{
+  transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent);
 }
-.land-feat h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px}
-.land-feat p{font-size:13px;color:var(--ink3);line-height:1.6}
+.land-feat-img{
+  width:100%;height:180px;border-radius:8px;
+  object-fit:cover;margin-bottom:16px;
+  background:var(--bg2);
+}
+.land-feat h4{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+.land-feat p{font-size:14px;color:var(--ink2);line-height:1.6}
 .land-pricing{background:var(--bg2);padding:60px 40px}
 @media(max-width:600px){.land-pricing{padding:40px 20px}}
 .land-pricing-inner{max-width:960px;margin:0 auto}
@@ -466,7 +470,20 @@ tr:hover td{background:var(--bg2)}
   <div class="modal" id="modalContent"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// ============================================================
+// SUPABASE CONFIGURATION
+// ============================================================
+// REPLACE THESE WITH YOUR ACTUAL SUPABASE CREDENTIALS
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+
+let supabase = null;
+if(typeof window.supabase !== 'undefined'){
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
 // ============================================================
 // STATE & STORAGE
 // ============================================================
@@ -709,32 +726,32 @@ function pageLanding(){
     <div class="land-section-title">Everything you need to run<br>your rental business</div>
     <div class="land-feat-grid">
       <div class="land-feat">
-        <div class="land-feat-icon" style="background:#fef0ea">🏠</div>
+        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Property Manager" class="land-feat-img">
         <h4>Property & Room Manager</h4>
         <p>Add all your properties and rooms. See occupancy at a glance. Manage multiple buildings from one dashboard.</p>
       </div>
       <div class="land-feat">
-        <div class="land-feat-icon" style="background:#edf7f2">👤</div>
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Tenant Profiles" class="land-feat-img">
         <h4>Tenant Profiles</h4>
         <p>Store tenant names, phone numbers, ID info, and move-in dates. Never lose track of who is in which room.</p>
       </div>
       <div class="land-feat">
-        <div class="land-feat-icon" style="background:#fef3e2">📱</div>
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Mobile Money" class="land-feat-img">
         <h4>Mobile Money Ready</h4>
         <p>MTN MoMo & Airtel Money integration. Tenants pay from their phone. Payments confirmed automatically.</p>
       </div>
       <div class="land-feat">
-        <div class="land-feat-icon" style="background:#fef0ea">🔔</div>
+        <img src="https://images.unsplash.com/photo-1614680376593-902f74cf0d41?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Auto Reminders" class="land-feat-img">
         <h4>Auto Reminders</h4>
         <p>SMS & WhatsApp reminders sent automatically before rent is due. No more chasing tenants yourself.</p>
       </div>
       <div class="land-feat">
-        <div class="land-feat-icon" style="background:#e8eef8">🧾</div>
+        <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Instant Receipts" class="land-feat-img">
         <h4>Instant Receipts</h4>
         <p>Generate and share professional PDF receipts via WhatsApp in one click. Eliminate payment disputes.</p>
       </div>
       <div class="land-feat">
-        <div class="land-feat-icon" style="background:#e8f4ed">📊</div>
+        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Revenue Reports" class="land-feat-img">
         <h4>Revenue Reports</h4>
         <p>Monthly income summaries, collection rates, and occupancy trends so you always know your numbers.</p>
       </div>
@@ -1749,6 +1766,22 @@ Offer them:
 function doLogin(){
   const email = document.getElementById('loginEmail')?.value?.trim();
   const pass = document.getElementById('loginPass')?.value;
+  if(email === 'demo@rentflow.ug' && pass === 'demo1234') return demoLogin();
+  
+  if(supabase && SUPABASE_URL !== 'https://YOUR_PROJECT.supabase.co') {
+    document.querySelector('.btn-primary').textContent = 'Signing In...';
+    supabase.auth.signInWithPassword({ email, password: pass }).then(({data, error}) => {
+      document.querySelector('.btn-primary').textContent = 'Sign In →';
+      if(error) { showAuthError('authError','authErrorMsg', error.message); return; }
+      const user = { id: data.user.id, name: data.user.user_metadata?.name || 'User', email: data.user.email, plan: data.user.user_metadata?.plan || 'Pro' };
+      state.user = user; S.set('user',user);
+      if(!DB.props().length) seedData(user.id);
+      toast('Welcome back, '+user.name.split(' ')[0]+'!','success');
+      nav('dashboard');
+    });
+    return;
+  }
+
   const users = S.get('users')||[];
   const user = users.find(u=>u.email===email && u.password===pass);
   if(!user){ showAuthError('authError','authErrorMsg','Invalid email or password'); return; }
@@ -1778,6 +1811,20 @@ function doRegister(){
   const plan=document.getElementById('regPlan')?.value;
   if(!name||!email||!pass){ showAuthError('regError','regErrorMsg','Please fill all fields'); return; }
   if(pass.length<6){ showAuthError('regError','regErrorMsg','Password must be at least 6 characters'); return; }
+
+  if(supabase && SUPABASE_URL !== 'https://YOUR_PROJECT.supabase.co') {
+    document.querySelector('.btn-primary').textContent = 'Creating Account...';
+    supabase.auth.signUp({ email, password: pass, options: { data: { name, phone, plan } } }).then(({data, error}) => {
+      document.querySelector('.btn-primary').textContent = 'Create Account Free →';
+      if(error) { showAuthError('regError','regErrorMsg', error.message); return; }
+      const user = { id: data.user?.id || 'u'+Date.now(), name, email, phone, plan, createdAt: new Date().toISOString() };
+      state.user = user; S.set('user',user);
+      if(user.id.startsWith('u')) toast('Check your email for confirmation link!','success');
+      else { seedData(user.id); toast('Account created! Welcome to RentFlow 🎉','success'); nav('dashboard'); }
+    });
+    return;
+  }
+
   const users=S.get('users')||[];
   if(users.find(u=>u.email===email)){ showAuthError('regError','regErrorMsg','Email already registered'); return; }
   const user={id:'u'+Date.now(),name,email,phone,password:pass,plan,createdAt:new Date().toISOString()};
@@ -1794,6 +1841,7 @@ function showAuthError(wrapId, msgId, msg){
 }
 
 function doLogout(){
+  if(supabase && SUPABASE_URL !== 'https://YOUR_PROJECT.supabase.co') supabase.auth.signOut();
   state.user=null; S.del('user');
   toast('Signed out');
   nav('landing');
@@ -2214,13 +2262,26 @@ function render(){
 // ============================================================
 // INIT
 // ============================================================
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded', async ()=>{
   // Register service worker
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('/sw.js').catch(()=>{});
   }
-  // Restore session
-  state.user=S.get('user');
+  
+  // Restore session via Supabase if configured
+  if(supabase && SUPABASE_URL !== 'https://YOUR_PROJECT.supabase.co') {
+    const { data } = await supabase.auth.getSession();
+    if (data?.session?.user) {
+      const su = data.session.user;
+      state.user = { id: su.id, name: su.user_metadata?.name || 'User', email: su.email, plan: su.user_metadata?.plan || 'Pro' };
+      S.set('user', state.user);
+      if(!DB.props().length) seedData(state.user.id);
+    } else {
+      state.user = null; S.del('user');
+    }
+  } else {
+    state.user=S.get('user');
+  }
   // Hash routing
   const hash=location.hash.replace('#','');
   if(hash && ['landing','login','register','dashboard','properties','rooms','tenants','payments','reminders','reports','guide'].includes(hash)){
